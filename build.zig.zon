@@ -1,0 +1,12 @@
+.{
+    .name = .GameEngine,
+    .version = "0.0.1",
+    .fingerprint = 0x185289780f9816eb, // zig сам подставит, если запустить `zig build`
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
