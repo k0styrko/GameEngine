@@ -1,0 +1,89 @@
+const std = @import("std");
+const sdl = @import("sdl");
+const platform = @import("platform/window.zig");
+pub const Window = platform.Window;
+pub const WindowConfig = platform.WindowConfig;
+
+pub const FrameHook = *const fn (*Engine, *anyopaque) void;
+
+pub const Engine = struct {
+    window: Window,
+    sdl_initialized: bool = false,
+    running: bool = false,
+    on_tick: ?FrameHook = null,
+    user_ctx: ?*anyopaque = null,
+
+    pub fn init(cfg: WindowConfig) !Engine {
+        if (!sdl.SDL_Init(sdl.SDL_INIT_VIDEO)) {
+            std.log.err("SDL_Init(SDL_INIT_VIDEO) failed: {s}", .{sdl.SDL_GetError()});
+            return error.SdlInitFailed;
+        }
+        errdefer sdl.SDL_Quit();
+
+        var win = try Window.init(cfg);
+        errdefer win.deinit();
+
+        return .{
+            .window = win,
+            .sdl_initialized = true,
+            .running = true,
+        };
+    }
+
+    pub fn deinit(self: *Engine) void {
+        self.running = false;
+        self.window.deinit();
+        if (self.sdl_initialized) {
+            sdl.SDL_Quit();
+            self.sdl_initialized = false;
+        }
+    }
+
+    pub fn pollEvents(self: *Engine) void {
+        const win_id = self.window.id();
+
+        var event: sdl.SDL_Event = undefined;
+        while (sdl.SDL_PollEvent(&event)) {
+            switch (event.type) {
+                sdl.SDL_EVENT_QUIT => {
+                    self.window.requestClose();
+                    self.running = false;
+                },
+                sdl.SDL_EVENT_WINDOW_CLOSE_REQUESTED => {
+                    if (win_id != null and event.window.windowID == win_id.?) {
+                        self.window.requestClose();
+                        self.running = false;
+                    }
+                },
+                sdl.SDL_EVENT_WINDOW_RESIZED,
+                sdl.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED,
+                => {
+                    if (win_id != null and event.window.windowID == win_id.?) {
+                        self.window.onResize(
+                            @intCast(event.window.data1),
+                            @intCast(event.window.data2),
+                        );
+                    }
+                },
+                else => {},
+            }
+        }
+    }
+
+    pub fn run(self: *Engine) void {
+        self.running = true;
+
+        while (self.running and !self.window.should_close) {
+            self.pollEvents();
+            if (!self.running or self.window.should_close) break;
+
+            if (self.on_tick) |tick_fn| {
+                if (self.user_ctx) |ctx| {
+                    tick_fn(self, ctx);
+                }
+            }
+
+            sdl.SDL_Delay(1);
+        }
+    }
+};
