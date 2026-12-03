@@ -14,10 +14,16 @@ pub fn main() !void {
     var state = SandboxState{};
 
     var app = try engine.Engine.init(.{
-        .title = "GameEngine Sandbox",
-        .width = 1280,
-        .height = 720,
-        .resizable = true,
+        .window = .{
+            .title = "GameEngine Sandbox",
+            .width = 1280,
+            .height = 720,
+            .resizable = true,
+        },
+        .input = .{
+            .log_events = true,
+            .log_mouse_move = false,
+        },
     });
     defer app.deinit();
 

@@ -19,6 +19,9 @@ pub fn build(b: *std.Build) void {
         .root_source_file = b.path("src/sandbox/main.zig"),
         .target = target,
         .optimize = optimize,
+        .imports = &.{
+            .{ .name = "engine", .module = engine_mod },
+        },
     });
     sandbox_mod.addImport("engine", engine_mod);
 

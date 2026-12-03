@@ -1,30 +1,45 @@
 const std = @import("std");
 const sdl = @import("sdl");
-const platform = @import("platform/window.zig");
-pub const Window = platform.Window;
-pub const WindowConfig = platform.WindowConfig;
+const platform_window = @import("platform/window.zig");
+const platform_input = @import("platform/input.zig");
+
+pub const Window = platform_window.Window;
+pub const WindowConfig = platform_window.WindowConfig;
+
+pub const Input = platform_input.Input;
+pub const InputConfig = platform_input.InputConfig;
+pub const MouseButton = platform_input.MouseButton;
 
 pub const FrameHook = *const fn (*Engine, *anyopaque) void;
 
+pub const EngineConfig = struct {
+    window: WindowConfig = .{},
+    input: InputConfig = .{},
+};
+
 pub const Engine = struct {
     window: Window,
+    input: Input,
     sdl_initialized: bool = false,
     running: bool = false,
     on_tick: ?FrameHook = null,
     user_ctx: ?*anyopaque = null,
 
-    pub fn init(cfg: WindowConfig) !Engine {
+    pub fn init(cfg: EngineConfig) !Engine {
         if (!sdl.SDL_Init(sdl.SDL_INIT_VIDEO)) {
             std.log.err("SDL_Init(SDL_INIT_VIDEO) failed: {s}", .{sdl.SDL_GetError()});
             return error.SdlInitFailed;
         }
         errdefer sdl.SDL_Quit();
 
-        var win = try Window.init(cfg);
+        var win = try Window.init(cfg.window);
         errdefer win.deinit();
+
+        const inp = Input.init(cfg.input);
 
         return .{
             .window = win,
+            .input = inp,
             .sdl_initialized = true,
             .running = true,
         };
@@ -40,9 +55,11 @@ pub const Engine = struct {
     }
 
     pub fn pollEvents(self: *Engine) void {
-        const win_id = self.window.id();
+        self.input.beginFrame();
 
+        const win_id = self.window.id();
         var event: sdl.SDL_Event = undefined;
+
         while (sdl.SDL_PollEvent(&event)) {
             switch (event.type) {
                 sdl.SDL_EVENT_QUIT => {
@@ -65,7 +82,9 @@ pub const Engine = struct {
                         );
                     }
                 },
-                else => {},
+                else => {
+                    self.input.handleEvent(&event);
+                },
             }
         }
     }
