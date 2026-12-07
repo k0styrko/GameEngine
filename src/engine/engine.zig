@@ -25,6 +25,7 @@ pub const Engine = struct {
     running: bool = false,
     on_tick: ?FrameHook = null,
     user_ctx: ?*anyopaque = null,
+    time: Time,
 
     pub fn init(cfg: EngineConfig) !Engine {
         if (!sdl.SDL_Init(sdl.SDL_INIT_VIDEO)) {
@@ -44,6 +45,7 @@ pub const Engine = struct {
             .input = inp,
             .sdl_initialized = true,
             .running = true,
+            .time = time,
         };
     }
 
@@ -93,9 +95,10 @@ pub const Engine = struct {
 
     pub fn run(self: *Engine) void {
         self.running = true;
-
+        self.time = Time.init();
         while (self.running and !self.window.should_close) {
             self.pollEvents();
+            self.time.tick();
             if (!self.running or self.window.should_close) break;
 
             if (self.on_tick) |tick_fn| {

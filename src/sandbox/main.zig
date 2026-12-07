@@ -2,12 +2,17 @@ const std = @import("std");
 const engine = @import("engine");
 
 const SandboxState = struct {
-    frame: u64 = 0,
+    timer: f64 = 0,
 };
 
-fn onTick(_: *engine.Engine, raw_ctx: *anyopaque) void {
+fn onTick(e: *engine.Engine, raw_ctx: *anyopaque) void {
     const state: *SandboxState = @ptrCast(@alignCast(raw_ctx));
-    state.frame += 1;
+    state.timer += e.time.dt;
+
+    if (state.timer > 1) {
+        std.log.info("{d}", .{e.time.fps});
+        state.timer = 0;
+    }
 }
 
 pub fn main() !void {
