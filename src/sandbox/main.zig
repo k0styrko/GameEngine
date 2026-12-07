@@ -5,7 +5,7 @@ const SandboxState = struct {
     timer: f64 = 0,
 };
 
-fn onTick(e: *engine.Engine, raw_ctx: *anyopaque) void {
+fn onUpdate(e: *engine.Engine, raw_ctx: *anyopaque) void {
     const state: *SandboxState = @ptrCast(@alignCast(raw_ctx));
     state.timer += e.time.dt;
 
@@ -14,6 +14,11 @@ fn onTick(e: *engine.Engine, raw_ctx: *anyopaque) void {
         state.timer = 0;
     }
 }
+
+fn onRender(_: *engine.Engine, _: *anyopaque) void {
+    return ;
+}
+
 
 pub fn main() !void {
     var state = SandboxState{};
@@ -33,6 +38,7 @@ pub fn main() !void {
     defer app.deinit();
 
     app.user_ctx = &state;
-    app.on_tick = &onTick;
+    app.on_update = &onUpdate;
+    app.on_render = &onRender;
     app.run();
 }

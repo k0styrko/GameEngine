@@ -11,7 +11,8 @@ pub const InputConfig = platform_input.InputConfig;
 pub const MouseButton = platform_input.MouseButton;
 pub const Time = platform_time.Time;
 
-pub const FrameHook = *const fn (*Engine, *anyopaque) void;
+pub const UpdateHook = *const fn (*Engine, *anyopaque) void;
+pub const RenderHook = *const fn (*Engine, *anyopaque) void;
 
 pub const EngineConfig = struct {
     window: WindowConfig = .{},
@@ -23,7 +24,8 @@ pub const Engine = struct {
     input: Input,
     sdl_initialized: bool = false,
     running: bool = false,
-    on_tick: ?FrameHook = null,
+    on_update: ?UpdateHook = null,
+    on_render: ?RenderHook = null,
     user_ctx: ?*anyopaque = null,
     time: Time,
 
@@ -101,9 +103,15 @@ pub const Engine = struct {
             self.time.tick();
             if (!self.running or self.window.should_close) break;
 
-            if (self.on_tick) |tick_fn| {
+            if (self.on_update) |update_fn| {
                 if (self.user_ctx) |ctx| {
-                    tick_fn(self, ctx);
+                    update_fn(self, ctx);
+                }
+            }
+
+            if (self.on_render) |render_fn| {
+                if (self.user_ctx) |ctx| {
+                    render_fn(self, ctx);
                 }
             }
 

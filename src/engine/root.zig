@@ -1,7 +1,8 @@
 const engine_mod = @import("engine.zig");
 
 pub const Engine = engine_mod.Engine;
-pub const FrameHook = engine_mod.FrameHook;
+pub const UpdateHook = engine_mod.UpdateHook;
+pub const RenderHook = engine_mod.RenderHook;
 pub const Window = engine_mod.Window;
 pub const WindowConfig = engine_mod.WindowConfig;
 
