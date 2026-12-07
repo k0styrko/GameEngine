@@ -2,13 +2,14 @@ const std = @import("std");
 const sdl = @import("sdl");
 const platform_window = @import("platform/window.zig");
 const platform_input = @import("platform/input.zig");
-
+const platform_time = @import("platform/time.zig");
 pub const Window = platform_window.Window;
 pub const WindowConfig = platform_window.WindowConfig;
 
 pub const Input = platform_input.Input;
 pub const InputConfig = platform_input.InputConfig;
 pub const MouseButton = platform_input.MouseButton;
+pub const Time = platform_time.Time;
 
 pub const FrameHook = *const fn (*Engine, *anyopaque) void;
 
@@ -36,6 +37,7 @@ pub const Engine = struct {
         errdefer win.deinit();
 
         const inp = Input.init(cfg.input);
+        const time = Time.init();
 
         return .{
             .window = win,
