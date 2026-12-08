@@ -1,4 +1,5 @@
 const engine_mod = @import("engine.zig");
+pub const GPU = @import("gfx/gpu.zig").GPU;
 
 pub const Engine = engine_mod.Engine;
 pub const UpdateHook = engine_mod.UpdateHook;

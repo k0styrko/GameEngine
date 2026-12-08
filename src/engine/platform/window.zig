@@ -13,6 +13,8 @@ pub const Window = struct {
     handle: ?*sdl.SDL_Window = null,
     width: i32,
     height: i32,
+    pixel_width: i32,
+    pixel_height: i32,
     should_close: bool = false,
 
     pub fn init(cfg: WindowConfig) !Window {
@@ -35,10 +37,15 @@ pub const Window = struct {
         var h: c_int = cfg.height;
         _ = sdl.SDL_GetWindowSize(raw, &w, &h);
 
+        var wp: c_int = cfg.width;
+        var hp: c_int = cfg.height;
+        _ = sdl.SDL_GetWindowSizeInPixels(raw, &wp, &hp);
         return .{
             .handle = raw,
             .width = @intCast(w),
             .height = @intCast(h),
+            .pixel_width = @intCast(wp),
+            .pixel_height = @intCast(hp),
             .should_close = false,
         };
     }
@@ -58,6 +65,11 @@ pub const Window = struct {
     pub fn onResize(self: *Window, new_w: i32, new_h: i32) void {
         self.width = new_w;
         self.height = new_h;
+    }
+
+    pub fn onResizePixel(self: *Window, new_w: i32, new_h: i32) void {
+        self.pixel_width = new_w;
+        self.pixel_height = new_h;
     }
 
     pub fn requestClose(self: *Window) void {

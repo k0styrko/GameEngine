@@ -1,6 +1,6 @@
 const std = @import("std");
 const engine = @import("engine");
-const sdl = @import("sdl")
+const sdl = @import("sdl");
 
 const SandboxState = struct {
     timer: f64 = 0,

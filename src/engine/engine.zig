@@ -4,6 +4,7 @@ const platform_window = @import("platform/window.zig");
 const platform_input = @import("platform/input.zig");
 const platform_time = @import("platform/time.zig");
 const log = @import("logger/logger.zig");
+const memory_manager = @import("memory/memory.zig");
 
 pub const Window = platform_window.Window;
 pub const WindowConfig = platform_window.WindowConfig;
@@ -12,6 +13,7 @@ pub const Input = platform_input.Input;
 pub const InputConfig = platform_input.InputConfig;
 pub const MouseButton = platform_input.MouseButton;
 pub const Time = platform_time.Time;
+pub const Memory = memory_manager.Memory;
 
 pub const UpdateHook = *const fn (*Engine, *anyopaque) void;
 pub const RenderHook = *const fn (*Engine, *anyopaque) void;
@@ -34,6 +36,7 @@ pub const Engine = struct {
     on_fixed_update: ?FixedUpdateHook = null,
     user_ctx: ?*anyopaque = null,
     time: Time,
+    memory: Memory,
 
     pub fn init(cfg: EngineConfig) !Engine {
         if (!sdl.SDL_Init(sdl.SDL_INIT_VIDEO)) {
@@ -48,18 +51,22 @@ pub const Engine = struct {
         const inp = Input.init(cfg.input);
         const time = Time.init();
 
+        const mem = Memory.init();
+
         return .{
             .window = win,
             .input = inp,
             .sdl_initialized = true,
             .running = true,
             .time = time,
+            .memory = mem,
         };
     }
 
     pub fn deinit(self: *Engine) void {
         self.running = false;
         self.window.deinit();
+        self.memory.deinit();
         if (self.sdl_initialized) {
             sdl.SDL_Quit();
             self.sdl_initialized = false;
@@ -84,15 +91,25 @@ pub const Engine = struct {
                         self.running = false;
                     }
                 },
-                sdl.SDL_EVENT_WINDOW_RESIZED,
-                sdl.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED,
-                => {
+
+                sdl.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED => {
+                    if (win_id != null and event.window.windowID == win_id.?) {
+                        self.window.onResizePixel(
+                            @intCast(event.window.data1),
+                            @intCast(event.window.data2),
+                        );
+                         std.log.info("{d} {d}", .{self.window.pixel_width, self.window.pixel_height});
+                    }
+                },
+
+                sdl.SDL_EVENT_WINDOW_RESIZED => {
                     if (win_id != null and event.window.windowID == win_id.?) {
                         self.window.onResize(
                             @intCast(event.window.data1),
                             @intCast(event.window.data2),
                         );
                     }
+                    std.log.info("{d} {d}", .{self.window.width, self.window.height});
                 },
                 else => {
                     self.input.handleEvent(&event);
@@ -136,7 +153,7 @@ pub const Engine = struct {
                     render_fn(self, ctx);
                 }
             }
-
+            self.memory.resetFrame();
             sdl.SDL_Delay(1);
         }
     }
