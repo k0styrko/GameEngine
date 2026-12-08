@@ -27,7 +27,7 @@ pub const Window = struct {
             cfg.height,
             flags,
         ) orelse {
-            log.err("windwo.zig","SDL_CreateWindow failed: {s}", .{sdl.SDL_GetError()});
+            log.err("window.zig","SDL_CreateWindow failed: {s}", .{sdl.SDL_GetError()});
             return error.WindowCreateFailed;
         };
 
