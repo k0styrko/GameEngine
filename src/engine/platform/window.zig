@@ -1,5 +1,6 @@
 const std = @import("std");
 const sdl = @import("sdl");
+const log = @import("../logger/logger.zig");
 
 pub const WindowConfig = struct {
     title: [:0]const u8 = "Engine Window",
@@ -26,7 +27,7 @@ pub const Window = struct {
             cfg.height,
             flags,
         ) orelse {
-            std.log.err("SDL_CreateWindow failed: {s}", .{sdl.SDL_GetError()});
+            log.err("windwo.zig","SDL_CreateWindow failed: {s}", .{sdl.SDL_GetError()});
             return error.WindowCreateFailed;
         };
 

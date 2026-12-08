@@ -3,6 +3,8 @@ const sdl = @import("sdl");
 const platform_window = @import("platform/window.zig");
 const platform_input = @import("platform/input.zig");
 const platform_time = @import("platform/time.zig");
+const log = @import("logger/logger.zig");
+
 pub const Window = platform_window.Window;
 pub const WindowConfig = platform_window.WindowConfig;
 
@@ -31,7 +33,7 @@ pub const Engine = struct {
 
     pub fn init(cfg: EngineConfig) !Engine {
         if (!sdl.SDL_Init(sdl.SDL_INIT_VIDEO)) {
-            std.log.err("SDL_Init(SDL_INIT_VIDEO) failed: {s}", .{sdl.SDL_GetError()});
+            log.info("engine.zig" ,"SDL_Init(SDL_INIT_VIDEO) failed: {s}", .{sdl.SDL_GetError()});
             return error.SdlInitFailed;
         }
         errdefer sdl.SDL_Quit();

@@ -10,13 +10,12 @@ fn onUpdate(e: *engine.Engine, raw_ctx: *anyopaque) void {
     state.timer += e.time.dt;
 
     if (state.timer > 1) {
-        std.log.info("{d}", .{e.time.fps});
+        engine.logger.info("main.zig", "Fps:{d}", .{e.time.fps});
         state.timer = 0;
     }
 }
 
 fn onRender(_: *engine.Engine, _: *anyopaque) void {
-    return ;
 }
 
 

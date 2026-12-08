@@ -1,5 +1,7 @@
 const std = @import("std");
 const sdl = @import("sdl");
+const log = @import("../logger/logger.zig");
+
 
 const KEY_CAPACITY: usize = 512;
 const MOUSE_CAPACITY: usize = 8;
@@ -76,7 +78,8 @@ pub const Input = struct {
                         self.key_pressed[idx] = true;
                     }
                     if (self.log_events) {
-                        std.log.info(
+                        log.info(
+                            "input.zig",
                             "[INPUT] KEY DOWN scancode={d} repeat={}",
                             .{ @as(usize, @intCast(ev.scancode)), ev.repeat },
                         );
@@ -89,7 +92,8 @@ pub const Input = struct {
                     self.key_down[idx] = false;
                     self.key_released[idx] = true;
                     if (self.log_events) {
-                        std.log.info(
+                        log.info(
+                            "input.zig",
                             "[INPUT] KEY UP   scancode={d}",
                             .{@as(usize, @intCast(ev.scancode))},
                         );
@@ -103,7 +107,8 @@ pub const Input = struct {
                 self.mouse_dx += ev.xrel;
                 self.mouse_dy += ev.yrel;
                 if (self.log_events and self.log_mouse_move) {
-                    std.log.info(
+                    log.info(
+                        "input.zig",
                         "[INPUT] MOUSE MOVE x={d:.1} y={d:.1} dx={d:.1} dy={d:.1}",
                         .{ ev.x, ev.y, ev.xrel, ev.yrel },
                     );
@@ -119,7 +124,8 @@ pub const Input = struct {
                     }
                     self.mouse_down[idx] = true;
                     if (self.log_events) {
-                        std.log.info(
+                        log.info(
+                            "input.zig",
                             "[INPUT] MOUSE DOWN btn={d} x={d:.1} y={d:.1} clicks={d}",
                             .{ ev.button, ev.x, ev.y, ev.clicks },
                         );
@@ -134,7 +140,8 @@ pub const Input = struct {
                     self.mouse_down[idx] = false;
                     self.mouse_released[idx] = true;
                     if (self.log_events) {
-                        std.log.info(
+                        log.info(
+                            "input.zig",
                             "[INPUT] MOUSE UP   btn={d} x={d:.1} y={d:.1}",
                             .{ ev.button, ev.x, ev.y },
                         );
@@ -146,7 +153,8 @@ pub const Input = struct {
                 self.wheel_x += ev.x;
                 self.wheel_y += ev.y;
                 if (self.log_events) {
-                    std.log.info(
+                    log.info(
+                        "input.zig",
                         "[INPUT] MOUSE WHEEL x={d:.2} y={d:.2}",
                         .{ ev.x, ev.y },
                     );
