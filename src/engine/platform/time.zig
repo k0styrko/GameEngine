@@ -6,6 +6,9 @@ pub const Time = struct {
     total: f64 = 0,
     frame_count: u64 = 0,
     fps: u32 = 0,
+    fixed_dt: f32 = 1.0/60.0,
+    accumulator: f32 = 0,
+    alpha:f32 = 0,
 
     fps_timer: f64 = 0,
     fps_frames: u32 = 0,

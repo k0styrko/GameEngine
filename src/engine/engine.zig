@@ -15,6 +15,9 @@ pub const Time = platform_time.Time;
 
 pub const UpdateHook = *const fn (*Engine, *anyopaque) void;
 pub const RenderHook = *const fn (*Engine, *anyopaque) void;
+pub const FixedUpdateHook = *const fn (*Engine, *anyopaque) void;
+
+const MAX_FIXED_UPDATES: u32 = 5;
 
 pub const EngineConfig = struct {
     window: WindowConfig = .{},
@@ -28,6 +31,7 @@ pub const Engine = struct {
     running: bool = false,
     on_update: ?UpdateHook = null,
     on_render: ?RenderHook = null,
+    on_fixed_update: ?FixedUpdateHook = null,
     user_ctx: ?*anyopaque = null,
     time: Time,
 
@@ -108,6 +112,22 @@ pub const Engine = struct {
             if (self.on_update) |update_fn| {
                 if (self.user_ctx) |ctx| {
                     update_fn(self, ctx);
+                }
+            }
+
+            if (self.on_fixed_update) |fixed_update_fn| {
+                if (self.user_ctx) |ctx| {
+                    self.time.accumulator += self.time.dt;
+                    var fixed_updates: u32 = 0;
+                    while(self.time.accumulator >= self.time.fixed_dt and fixed_updates < MAX_FIXED_UPDATES) {
+                        fixed_update_fn(self, ctx);
+                        fixed_updates += 1;
+                        self.time.accumulator -= self.time.fixed_dt;
+                    }
+                    if (fixed_updates == MAX_FIXED_UPDATES) {
+                        self.time.accumulator = @rem(self.time.accumulator, self.time.fixed_dt);
+                    }
+                    self.time.alpha = self.time.accumulator / self.time.fixed_dt;
                 }
             }
 
